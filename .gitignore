@@ -58,8 +58,23 @@ data/**
 !data/USD/analysis/data_quality/dq_*.csv
 !data/USD/analysis/robustness/robustness_results.md
 !data/USD/analysis/robustness/robustness_*.csv
+# figures for the final paper (paper/main.tex), drawn by run_paper_figures.py
+!data/USD/analysis/paper_figures/*.pdf
 
-# local working notes, not part of the repository
+# LaTeX build files (Overleaf compiles the paper itself)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/main.pdf
+
+# local working notes and deliverables, not part of the repository
 NEXT_PROMPT.md
+deliverables/
 # fill-in template for the ratings file (already covered by data/** above, listed for clarity)
 data/market/sovereign_ratings_TEMPLATE.csv

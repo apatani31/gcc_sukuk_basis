@@ -1,0 +1,658 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,bbm}
+\usepackage{tikz,float}
+\usepackage{makecell}
+\usepackage{setspace}
+\usepackage[T1]{fontenc}
+\usepackage{array}
+\usepackage[section]{placeins}
+\usepackage{tgpagella}
+\usepackage[bottom]{footmisc}
+\DeclareMathOperator*{\E}{\mathbb{E}}
+\DeclareMathOperator*{\sgn}{\mathrm{sign}}
+\usepackage[ruled,noline]{algorithm2e}
+% Math Font
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+% Figures are the outputs of run_paper_figures.py in the repository. The two search
+% paths let this file compile from paper/ (local, Overleaf) or from the repository root.
+\graphicspath{{../}{./}}
+\usepackage{euler}
+\usepackage{color}
+\usepackage{epstopdf}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[colorlinks=true]{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,     % This changes TOC and internal links to black
+    urlcolor=blue,       % You can keep URLs blue if you like
+    citecolor=black
+}
+\usepackage{fancyhdr}
+\usetikzlibrary{trees}
+\usepackage{enumitem}
+\usepackage{mathrsfs}
+\newcommand{\handout}[5]{
+\noindent
+}
+
+\newtheorem{theorem}{Theorem}[subsection]
+
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{property}[theorem]{Property}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{assumption}[theorem]{Assumption}
+\topmargin 0pt
+\advance \topmargin by -\headheight
+\advance \topmargin by -\headsep
+\textheight 8.9in
+\oddsidemargin 0pt
+\evensidemargin \oddsidemargin
+\marginparwidth 0.5in
+\textwidth 6.5in
+\parindent 0in
+\parskip 1.5ex
+
+\begin{document}
+\noindent
+
+\begin{center}
+    \textbf{\Large Project Report}\\
+    MGMT 4090: Huntsman Capstone Research Project\\
+    Jaqueline Chan, Sara Memon, Ahan Patani, Anisha Talreja\\
+    Repository: \url{https://www.github.com/apatani31/gcc_sukuk_basis}\\
+    December 6, 2026\\[2ex]
+  \parbox{0.85\textwidth}{\centering\textit{Evaluating fluctuations in basis between same-obligor GCC sukuk and conventional bonds.}}\vspace{1em}
+  \noindent\rule{8cm}{0.4pt}
+\end{center}
+
+%{
+%\singlespacing
+%\parskip 0ex
+%\tableofcontents
+%}
+
+\section*{Abstract}
+Governments and state-linked organizations in the Gulf Cooperation Council (GCC) often acquire funding through public financial markets. These entities achieve this both through conventional interest-bearing debt and through sukuk, which are Shariah-compliant certificates. Whether sukuk are systematically cheaper sources of financing remains contested, as most studies make comparisons on aggregate or index levels. Our study asks whether GCC sukuk systematically price differently from conventional bonds and what influences the yield spread between conventional bonds and sukuk of the same economic obligor. Using LSEG pricing data, we matched every sukuk of the 18 GCC obligors that issue both instruments in U.S. dollars (68 sukuk, about 330,000 bond-days, 2010 to 2026) with the same obligor's conventional yield at the same maturity, and added sovereign CDS spreads, 89 rating actions, 26 oil shocks and the pricing of new deals. Sukuk trade on average 19bp rich to their issuer's curve. The premium is concentrated in the sovereigns rated sub-investment-grade, Bahrain and Oman (68bp, against 9bp for investment-grade issuers), widens with sovereign credit risk, and is already present when new deals are priced, so it is not an artifact of stale quotes. Oil shocks have no detectable short-run effect. Interviews with J.P. Morgan and Fitch Ratings corroborate the pattern, report that Bahrain's gap has widened since the 2026 Gulf conflict, and point to a captive, buy-and-hold Islamic investor base as the most likely driver. Our central insight is that sukuk are a valuable but conditional funding tool. We recommend that weaker GCC credits such as Bahrain prioritize sukuk, which on a USD 1 billion issue could save about USD 5.5 to 7.5 million a year before costs; that stronger credits use sukuk mainly to broaden their investor base; and that every debt office decide deal by deal on its own all-in cost comparison.
+
+\newpage {\parskip 0ex{\tableofcontents}}
+
+\section{Problem, Significance, and Audience}
+Sukuk are Shariah-compliant fixed-income securities, an alternative to conventional interest-bearing Eurobonds. Rather than paying interest, sukuk provide periodic distributions through Shariah-compliant structures linked to underlying assets or commercial arrangements, such as leases, agency investments, or sale transactions. Many obligors in Gulf Cooperation Council (GCC)\footnote{The Gulf Cooperation Council is a political, security, and economic association of six relatively rich Arab states on the Persian Gulf, all of which have heavily oil-based economies: Bahrain, Kuwait, Oman, Qatar, Saudi Arabia, and the United Arab Emirates.}
+countries issue sukuk in addition to conventional debt to accommodate the high demand for investment securities with similar risk profiles to bonds that are strictly compliant with the frameworks of Islamic finance.
+
+The availability of these two instruments presents a dilemma to GCC issuers: when sovereign obligors like the Kingdom of Bahrain need to raise money, debt offices face an interesting predicament foreign to most other debt issuers. They can issue a conventional Eurobond\footnote{Note that a Eurobond is a fixed-income security not issued in the home currency of the country where it is issued and has no connection to the Euro currency. Most GCC bonds are USD-denominated Eurobonds.},
+paying interest to investors, or a sukuk, a certificate of debt that promises investors the cash flows from an underlying asset or project,\footnote{The Islamic Finance Foundation, based in Manchester, U.K., recognizes 14 distinct types of sukuk. Among these are \textit{Sukuk al-Ijara} (lease sukuk), \textit{Sukuk al-Salam} (commodity-linked sukuk), and \textit{Sukuk al-Muhabara} (asset-backed sukuk with an agreed-upon profit margin to be shared). Most sukuk structures involve external entities like a Special Purpose Vehicle (SPV) for execution.}
+e.g., a lease, because Islamic financial frameworks prohibit transactions or investments involving interest (``riba'').
+
+Across the GCC, governments, state companies, and banks routinely issue both sukuk and conventional Eurobonds, often within months of each other. The choice is nontrivial: if one instrument reliably prices tighter, choosing it lowers the cost of issuing public debt for as long as the debt is outstanding. Existing literature is inconclusive on whether sukuk are systematically cheaper or more expensive debt, and most studies compare securities at an aggregate or index level, making it impossible to identify the cost of Islamic debt relative to the same obligor's conventional bonds. The importance of issuing the optimal type of debt increases with the cost of borrowing. Public finances in the GCC depend heavily on oil revenue, and issuers with weaker credit, e.g., Bahrain, borrow at higher spreads and refinance large amounts in dollar markets. Especially in the current context with turmoil in oil trade in the Persian Gulf due to the Middle East conflict and closure of the Strait of Hormuz, weak credits experience elevated pressure, and the perception of the Gulf as a safe haven investment region has eroded materially.\footnote{In our conversations with J.P. Morgan Head of CEEMEA Equity Sales Shakir Iqbal and Head of MENA Credit Distribution and Islamic Finance Abdulla Humaidan, we discussed in further detail how the ``regional situation'' has most heavily affected high-yielding sovereigns, e.g., Bahrain, as investors' perception of the GCC as ``remote from everything that happens around the world'' begins to falter with rising uncertainty due to the Iran war.}
+A few basis points of yield on each issue can compound into significant savings for taxpayers.
+
+The primary target audience for this report consists of debt management offices of major GCC issuers faced with the predicament of which structure to issue, how much to rely on it, and how to monitor the evolution of the optimal issuance. We also name investors as a secondary audience, both Shariah-constrained and -unconstrained, who also face the decision on which of an issuer's instruments to hold. We aim to examine whether GCC sukuk price differently vis-à-vis the same obligor's conventional bonds as well as the primary factors that move this gap.
+
+\section{Current Landscape}
+Economically, most GCC sukuk are closely comparable to conventional bonds, consisting of fixed periodic distributions and bullet payment of principal at maturity, ranking alongside other senior unsecured debt. If the two instruments promise identical cash flows, and since credit quality is held constant across all debt of the same obligor, any persistent difference in yield must originate elsewhere, e.g., investor profile, liquidity, trading activity, or expected behavior in distress or default. 
+
+In practice, the decision to issue Islamic or interest-bearing debt varies by deal. Arranging banks price new sukuk deals against the issuer's existing curve and advise on which instrument will clear more tightly to the benchmark curve and hence be the cheaper financing option at the moment. Market commentary offers valuable insights, but only at the aggregate level. Fitch's Non-Rating Action Commentary on sukuk and bond indices in February 2026 reports:
+\begin{quote}
+\small Sukuk pricing may potentially reflect market developments more slowly than bonds, given the buy-and-hold nature of many sukuk investors, particularly Islamic banks, an effect that may be more pronounced for speculative-grade issuers. Fitch will continue to monitor the pricing relationship in light of evolving sharia-compliance requirements, geopolitical volatilities, and broader macroeconomic developments. [Fitch's] analysis of the YTM for the S\&P MENA Sukuk Index and the S\&P MENA Bonds Index showed a high correlation of 0.99 over the five years to mid-January 2026. The average YTM differential between the indices was $-27$bp over the period, with sukuk yields generally lower than bond yields (Fitch Ratings, 2026a).
+\end{quote}
+While insightful on the state of global and MENA sukuk markets relative to the broader debt market, these rating reports do not offer insight on what the sukuk of a particular debt issuer cost relative to its own bonds, or whether this gap is stable and statistically significant. Different academic studies produce inconsistent conclusions, largely due to how comparisons are built. Ariff et al. (2017) report significant yield differences between sukuk and conventional bonds, and Almaskati (2022) examines the primary market, yet these two papers compare samples of different issuers. If weaker borrowers have systematically different tendencies or preferences on which instrument to issue, the issuer becomes confounded with the instrument. Firm-level studies, e.g., Saeed et al. (2021), control for more issuer characteristics but draw mainly on sukuk markets like Malaysia, whose local-currency market and domestic investor base differ sharply from the Gulf's mostly USD-denominated market. A separate strand links sukuk to commodity shocks: Umar et al. (2023) find strong connectedness between oil shocks and sukuk and bond indices, which motivated our initial oil hypothesis. Global indices, however, pool Southeast Asian and non-GCC issuers, so they cannot show whether oil moves sukuk relative to the same issuer's bonds.
+
+The unmet need is hence a comparative study that holds the obligor fixed, matches maturity, and spans the GCC's full credit range, from Aa-rated Qatar and Abu Dhabi to B-rated Bahrain. Because exact twins are rare, such a comparison must read each sukuk bond against the issuer's whole conventional curve via interpolation rather than wait for a matching bond, thus diluting an already thin data pool. Only under these controls can the average instrument premium be fully separated from its variation with credit quality and its sensitivity to oil, and can a premium seen in thinly traded secondary quotes be tested against the price of new deals. Our study aims to address this gap.
+
+\section{Research Strategy and Evidence}
+To identify what a particular debt office's sukuk cost relative to its own interest-bearing bonds, we compare each sukuk to conventional bonds of the same economic obligor, in the same currency (USD), at the same time to maturity. Holding the obligor fixed and using only USD-denominated securities controls for externalities from default risk and FX effects. Whatever gap remains can hence be attributed to the instruments themselves.
+
+\subsection{Data Collection}
+Using LSEG Refinitiv, we extracted data for a universe of 2,495 securities (of which 456 are sukuk) issued by various GCC entities since 2010. Because of the prevalence of special-purpose vehicles (SPVs) for sukuk issuance, we mapped each SPV to its economic obligor, ensuring proper pairing, e.g., a Bahraini sovereign sukuk should be mapped to Eurobonds of the Kingdom of Bahrain. Eighteen obligors issued both instruments with sufficient price history to compare. We also extracted sovereign credit default swap (CDS) spreads; interbank rates; and price time series for Brent crude, the stock market (via the S\&P 500/SPX Index), and other market indicators. Additionally, we marked 89 rating actions by S\&P, Moody's, and Fitch from public sources, ensuring that each issuer's rating is up to date for every date that a price is recorded (see Appendices~\ref{app:data} and~\ref{app:credit}).
+
+A summary of the collected sample is as follows:
+
+\begin{table}[htbp]
+    \centering \small
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Metric} & \textbf{Values (Count)}\\ \midrule
+        USD bonds and sukuk issued by GCC obligors since 2010 & 2,495 (456 sukuk)\\
+        Obligors issuing both instruments w/ sufficient history & 18\\
+        Sukuk in the comparison & 68\\
+        Daily observations & approx. 330,000 trading days\\
+        Rating actions identified (2016 to 2026) & 89\\
+        Oil shocks identified (July 2018 to July 2026) & 26\\
+        New deals with a usable issue-day curve & 176 (of 275)\\ \bottomrule
+    \end{tabular}
+    \caption{Sample Summary}
+    \label{tab:sample_summary}
+\end{table}
+
+\subsection{Methodology}
+For each sukuk on each trading day, we estimate the yield the same obligor's interest-bearing bonds would offer precisely at the remaining maturity of the sukuk in question by interpolating between the two nearest bonds or, where no suitable pair of bonds at surrounding maturities exists, by adjusting the nearest bond along the U.S. Treasury curve, a reliable benchmark in the realm of fixed-income securities. We define the resultant basis as the difference between the yield to maturity of the sukuk and that of the interpolated conventional bond, i.e., a negative basis implies that the sukuk trades rich, indicating cheaper funding from the issuer's side. Our formula for the basis for a sukuk $s$ of obligor $i$ on day $t$ with time to maturity $m$ is as follows; the full set of definitions used in our methodology can be seen in the Appendix.
+\begin{equation}
+    \text{Basis}_{s,t} = y_{s,t}^{\text{sukuk}} - \hat{y}_{i,t}^{\text{conv}}(m_{s,t})
+\end{equation}
+With this, we examine the basis under the following four frameworks:
+\begin{enumerate}
+    \item To examine whether the basis depends on credit quality, we start by comparing the basis across all 18 obligors, then split each obligor's history by its government's credit rating in that month. We define a government to be rated sub-investment-grade in any month wherein at least two of the rating agencies (S\&P, Moody's, Fitch) rate it below BBB$-$/Baa3. Because we use the rating in force on each date, some governments were under different umbrellas at different times, e.g., Oman, which regained investment-grade status (see Appendix~\ref{app:credit}).
+    \item To measure how the gap moves, if at all, with credit risk over time, we track the basis for each obligor month by month against its government's five-year CDS spread, i.e., the market price of insurance against the default of that sovereign. We hypothesized that if the sukuk-conventional basis is affected by credit, it should widen when CDS spreads rise.
+    \item To check the effect of oil shocks, we identified each day since 2018 on which an oil shock occurred\footnote{We define an oil shock to be any day on which the raw price of Brent crude moved more than 5\% and exceeded 3 standard deviations of the previous year's data, after stripping out movements in the stock market, to avoid confounding with broader global risk-off days.}
+    and tracked the basis from five days before to twenty days after each. As a benchmark, we repeat this same exercise on days with similar market volatility but no oil shock (a ``placebo''). We hypothesized that a real oil effect on the basis would hence realize around the shocks but not on the placebo days (see Appendix F).
+    \item Finally, as a robustness check to test whether any measured sukuk premium or discount is real rather than merely an artifact of the relative staleness of sukuk trading activity (by virtue of the buy-and-hold Islamic investor profile), we compare the yield at issue for each new bond or sukuk with the issuer's conventional bond curve five business days before deal settlement, i.e., before the deal itself could have a measurable effect on the curve.
+\end{enumerate}
+Our data contain hundreds of thousands of daily prices but only 18 issuers and seven governments, and the bonds of one government tend to move together. Because standard formulas treat every observation as independent, they would overstate how certain our results are. We therefore also use the three tests outlined in Appendix~\ref{app:inference}.
+
+\section{Findings and Analysis}
+After running the analyses outlined in the previous section, the results of which are available in further detail on our GitHub repository, we identified four major insights.\footnote{LSEG prohibits the republication of raw price data; our paper provides summary statistics and insights only, and our code is available on our GitHub repository, allowing this study to be replicated by any reader with access to an LSEG license. To replicate, edit the file \texttt{secrets.env.example}, enter LSEG credentials, and save as \texttt{secrets.env}. An LSEG API key is required.}
+
+\subsection{Systematically Negative Yield Spread}
+Across the eighteen obligors, sukuk yield on average 18.6bp less than the same obligor's conventional bonds for the same time to maturity. Sixteen of the eighteen obligors have a negative average basis, and all eight obligor groups, defined by the government that backs them, are negative on average (Figure~\ref{fig:basis-obligor}). The result also holds across alternative curve-construction rules, meaning that this is not an artifact of how maturities are matched. Hence, we conclude that holding the issuer fixed, investors systematically accept lower yields to hold sukuk.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{data/USD/analysis/paper_figures/fig1_basis_by_obligor.pdf}
+  \caption{Average basis by obligor, 2010 to 2026. Each bar is the obligor's mean daily basis (sukuk yield minus the interpolated yield of its own conventional bonds at the same maturity); negative values indicate that the sukuk trades rich. Dark bars indicate governments rated sub-investment-grade during the sample and their state companies. *Dubai's basis relies on 20-year interpolation gaps and is unreliable. Five smaller obligors are omitted.}
+  \label{fig:basis-obligor}
+\end{figure}
+
+\subsection{Concentration of Negative Spreads in Weaker Sovereign Credits}
+Classifying each obligor-month by its government's rating at the time, the basis averages $-68$bp for sub-investment-grade governments and $-9$bp for investment-grade governments, a gap of 58bp (wild bootstrap $p = 0.038$). The result holds under alternative definitions of weak credit: using the lowest rating ($-54$bp), a CDS spread above 150bp ($-55$bp), or omitting Sharjah ($-62$bp).
+
+Two caveats temper this result. First, only Bahrain and Oman are ever identified as sub-investment-grade in this sample. Dropping either one leaves a similar gap ($-54$bp without Bahrain, $-60$bp without Oman), but a permutation test against every possible pair of the seven governments can at best reach $p = 0.048$, which it does. Second, Sharjah trades notably rich ($-43$bp) despite counting as investment grade under our classification framework, as it is split-rated and not rated at all by Fitch. Rating status alone therefore does not explain the pattern; it is a proxy for how investors perceive credit risk, not a sharp threshold. The gap has also narrowed over time, from $-76$bp before 2021 to $-37$bp from 2023, although Bahrain's has reopened since the 2026 conflict.
+
+\subsection{Movement of the Yield Gap With Credit Risk}
+If this systematic price premium for sukuk is credit-related, it should be hypothesized that the basis would move accordingly when credit moves. Our study confirmed this for the two governments whose CDS spreads moved substantially in the observation window. A 100bp rise in sovereign CDS is associated with a 21.5bp wider yield differential for Oman and 19.2bp for Bahrain (with a Newey-West $t$-statistic of -4.0 and -3.0, respectively), and the relationship also holds in monthly changes (Figure~\ref{fig:basis-cds}). Oman offers a natural before-and-after: in the year after Moody's upgrade returned it to investment grade at two of three agencies, its premium narrowed by 21bp (90\% confidence interval of 10 to 32bp). For investment-grade Saudi Arabia, whose CDS barely moved, the basis stayed near zero. The pooled panel slope ($-22$bp per 100bp) is not significant on its own once we account for having only six independent CDS series; therefore, this claim is largely backed by case studies.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{data/USD/analysis/paper_figures/fig2_basis_vs_cds.pdf}
+  \caption{Basis against sovereign CDS, Bahrain and Oman. Each point is one month's average basis of the government's own sukuk; lines are least-squares fits. Bahrain: September 2017 to October 2026; Oman: October 2018 to October 2026.}
+  \label{fig:basis-cds}
+\end{figure}
+
+\subsection{Basis at Issuance}\label{sec:basis_issuance}
+Given that sukuk trade less often than conventional bonds, a major concern during our study was that secondary market price data (and thus any measured gap) could be stale and unreliable. We therefore tested the primary market for robustness, comparing each new deal's yield at issue with the obligor's conventional curve five business days before settlement, before the deal could have any significant effect on the curve. New sukuk from sub-investment-grade governments priced a median 55bp through the conventional curve, while the same issuers' new conventional bonds paid the ordinary new-issue concession of about 19bp above it (Figure~\ref{fig:nip}). Investment-grade issuers' sukuk priced roughly on their curve ($-3$bp). Across issuers, the primary-market premium correlates 0.78 with the secondary basis. The main caveat is concentration, given that 14 of the 15 weak-credit sukuk deals are from Bahrain.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{data/USD/analysis/paper_figures/fig3_new_issue_premium.pdf}
+  \caption{Median new-issue premium by deal type. The premium is a deal's yield at issue minus the issuer's conventional curve five business days before settlement, so zero is the issuer's own curve. Weak credit means at least two of three agencies rated the government below BBB-/Baa3 at pricing. Source: authors' calculations from LSEG issue terms and prices.}
+  \label{fig:nip}
+\end{figure}
+
+\subsection{Competing Explanations}
+We identified six alternative explanations that could produce a negative basis without sukuk systematically being the source of cheaper funding. While they do raise important questions on the validity of these findings, we refute these alternative explanations as follows:
+\begin{enumerate}
+    \item \textit{Stale Quotes:} Sukuk trade less often than conventional bonds, and their mid prices were unchanged for 7.9\% of the observed trading days (compared to 1.5\% for conventional bonds). However, we rule out staleness as an alternative explanation given our discovery of the yield differentials on the pricing date itself (Section~\ref{sec:basis_issuance}), and sukuk absorb 62\% of a conventional bond's price move within one week.
+    \item \textit{Payment Structure Differences:} We excluded amortizing and callable bonds, imposing seniority and near-par filters, when examining our sukuk, recognizing that an amortizing sukuk matched on final maturity would naturally appear rich. This ensures control over payment structure in our study and eliminates the possibility of confounding on that front.
+    \item \textit{Peculiarities of the Interpolation Methodology:} The average yield gap holds across alternative curve construction rules, meaning that the interpolation framework could not have created these results alone.
+    \item \textit{Illiquidity:} Fitch noted that weaker credits more often issue below the benchmark size of USD 500 million and are hence included less often in global fixed income indices, meaning their sukuk would consequently trade less. Assumptions of a liquidity premium would thus make sukuk cheaper, yet our less frequently traded sukuk traded \textit{richer} to the curve.
+    \item \textit{Peculiarities of Bahrain and Oman Rather than Credit:} Dropping either government leaves a similar gap, Sharjah is rich without a sub-investment-grade rating, and within each country, the yield differential tracks CDS over time. Credit perception, rather than the rating label or a single country, is the common thread, though two governments cannot prove it.
+    \item \textit{Oil:} Across 26 large oil moves, the median basis response five days after a rise was a sell-off (rise in yields) of 0.6bp, against a minimum detectable effect of roughly 3bp. While oil up-shocks do raise GCC sovereign CDS (median +5.9bp) by virtue of the strained financial conditions it causes, the effect implied for the basis through this channel is less than 1bp. Oil does hence change how risky Gulf sovereigns appear to the market, and the yield gap hence responds to such changes in credit perception rather than to oil itself.
+\end{enumerate}
+
+\subsection{Industry Perspective: Predominant Drivers of the Sukuk Premium}
+To test our interpretation, we presented our preliminary results to practitioners at two firms with direct exposure to the GCC sukuk market. We engaged Shakir Iqbal, Head of CEEMEA Equity Sales, and Abdulla Humaidan, Head of MENA Credit Distribution and Islamic Finance, at J.P. Morgan, as well as Saif Shawqi and Amjad Alkabra of Fitch Ratings' Islamic finance team, whose own same-issuer pricing study addresses a similar question. We treat their answers as expert context rather than data, and report any figures they quoted as their observations. Iqbal and Humaidan from J.P. Morgan also stressed that the regional conflict has hit high-yielding sovereigns such as Bahrain hardest, as investors' view of the GCC as ``remote from everything that happens around the world'' begins to falter.
+
+Both firms first identified the primary buyers of sukuk. Islamic banks and Takaful insurers need Shariah-compliant assets and have few substitutes. J.P. Morgan described them as mostly absolute-yield, real-money buyers that hold to maturity and are reluctant to take mark-to-market losses, whereas conventional bonds also attract spread-driven global investors who can exit quickly. With a limited universe in which to reinvest, ``in a sell-off, the conventional will sell off faster than the sukuk,'' and the gap widens. Fitch gave a matching case: when Pakistan was rated CCC in 2023, its dollar bonds fell much further than its sukuk.
+
+The insights from the interviews also suggest that Bahrain and Oman sukuk trade rich for partly different reasons, which our rating classification had grouped together. Bahrain's premium appears stress-driven: its fiscal position has deteriorated, it was the Gulf sovereign most affected by the 2026 conflict and the closure of the Strait of Hormuz, and global investors exited its conventional bonds while Islamic holders kept their sukuk. J.P. Morgan cited Bahrain's 2032 maturities, where the sukuk-bond gap moved from about 30 to 35bp before the conflict to about 56bp after it, and its 2034s, from about 60bp to 71bp. This is out-of-sample support for our finding that the premium widens with credit stress, and our own series agrees: Bahrain's basis widened from about $-7$bp in January 2026 to $-72$bp in October. Oman's premium looks more like scarce supply meeting captive demand: Omani banks face limits on investing abroad, its return to investment grade opened it to investors restricted to that rating, and Oman has issued no new dollar debt since the conflict began. J.P. Morgan's broader caution was to read ratings for their trajectory, not only their level, which is why we classify ratings month by month.
+
+Both conversations confirmed that this pattern is regional: in Indonesia, sukuk trade wider to the curve vis-à-vis conventional bonds, given that their investor base is notably narrower.
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.7cm} >{\raggedright\arraybackslash}p{5.4cm}}
+    \toprule
+    \textbf{Practitioner view} & \textbf{Source} & \textbf{Our evidence} \\
+    \midrule
+    \multicolumn{3}{l}{\textit{Consistent with our findings}} \\
+    Bonds sell off faster than sukuk in stress & JPM, Fitch & 20bp wider per 100bp of CDS \\
+    Bahrain's gap widened after the 2026 conflict & JPM & $-7$bp (Jan.) to $-72$bp (Oct.\ 2026) \\
+    Average GCC gap of about 20bp & Fitch & $-18.6$bp across 18 obligors \\
+    Wider gap for weaker credits ($-39$ vs.\ $-4$bp) & Fitch & $-68$ vs.\ $-9$bp \\
+    Investors price seniority, not contract type & Fitch & No Ijara effect \\
+    Weak-credit sukuk are scarce and less liquid & Fitch, JPM & Less-traded sukuk price richer \\
+    \addlinespace[4pt]
+    \multicolumn{3}{l}{\textit{Qualifies or limits our findings}} \\
+    Oman rich on domestic demand, scarce supply & JPM & Narrowed 21bp after its upgrade \\
+    The 2026 oil shock is about exports, not prices & JPM, Fitch & No effect of one-day price shocks \\
+    Indonesian sukuk trade wider than bonds & JPM & Outside sample; GCC only \\
+    \addlinespace[4pt]
+    \multicolumn{3}{l}{\textit{Conflicts with our findings}} \\
+    First Abu Dhabi Bank's gap is about 85bp & JPM & $-7.6$bp; unresolved \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip\begin{minipage}{\textwidth}\footnotesize JPM: J.P.\ Morgan interview, November 4, 2026. Fitch: Fitch Ratings interview, November 6, 2026, and Fitch publications.\end{minipage}
+  \caption{Practitioner Views Against Our Evidence}
+  \label{tab:practitioner}
+\end{table}
+
+\section{Actionable Insights}
+\subsection{Recommendations}
+Our strategic conclusion is that sukuk are a valuable but conditional tool to achieve often cheaper funding and diversify investor bases: they should be chosen on a case-by-case basis rather than treated as universally cheaper. We enumerate the following concrete recommendations.
+
+\subsubsection{Sukuk as a Means of Reducing Borrowing Costs for Weak Credits}
+For issuers with large spread premia, notably Bahrain, sukuk trade well rich to conventional bonds, realizing a significant advantage for the issuer from the pricing date itself. Our conversations with industry professionals confirmed that market participants report that the gap has widened further since the onset of the Middle East conflict earlier this year, such that the case is even stronger now than our full-sample average suggests. 
+
+\subsubsection{Sukuk as an Investor Diversification Tool for Strong Credits}
+For investment-grade issuers such as Saudi Arabia, Qatar, and Abu Dhabi, the average premium is about 9bp, too small to drive the decision. For them, sukuk are still worth issuing to diversify the investor base and reach Shariah-compliant capital rather than pure cost reduction. Doing so expands access to capital that would otherwise be inaccessible due to Shariah compliance constraints.
+
+\subsubsection{Need for Issuers to Continue Monitoring Spreads}
+The yield gap between sukuk and conventional bonds varies across issuers and over time: Oman's narrowed by 21bp after its upgrade, and the sub-investment-grade gap has roughly halved since 2021. Before each deal, a debt office ought to check its own sukuk-conventional basis, its CDS spread, and order-book demand, rather than assume the continued reliability of past advantages. Ratings should be read for their trajectory rather than statically based on level only: an improving credit like Oman should expect its premium to shrink after an upgrade, as Oman's did by 21bp. Note that the link between credit stress and a wider premium is observational; hence, it does not guarantee cheaper sukuk funding in the next crisis.
+
+\subsubsection{Investor Recommendations}
+Investors should read this systematic sukuk premium from all angles. Those without Shariah constraints may find Bahrain's and Oman's conventional bonds attractive, as they yield more than matched sukuk, though liquidity and structure differ, meaning a higher yield need not mean a better risk-adjusted return (as there are far more components than only interest rate and spread risks). Investors focused on mark-to-market volatility may see steadier sukuk prices in stress, but part of that stability reflects slower price adjustment rather than lower risk.
+
+Note that these recommendations apply to the GCC only. In other markets, e.g., Indonesia, sukuk trade wider than conventional bonds because their investor base is narrower; the Gulf premium depends on deep local Islamic demand.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \newcommand{\ex}[1]{\newline{\footnotesize\textit{#1}}}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.3cm}}
+    \toprule
+    \textbf{Issuer type} & \textbf{Recommendation} & \textbf{Evidence} & \textbf{Caveat} \\
+    \midrule
+    Weaker credits\ex{Bahrain; Oman while sub-IG} & Make sukuk the default dollar instrument & $-68$bp basis; $-55$bp at issue & Mostly Bahrain; check all-in cost \\
+    \addlinespace[3pt]
+    Stronger credits\ex{Saudi, Qatar, Abu Dhabi} & Issue sukuk for investor reach, not cost & About $-9$bp basis & Savings may not cover extra costs \\
+    \addlinespace[3pt]
+    All GCC debt offices & Check own basis, CDS and order books before each deal & Moves with CDS; Oman narrowed 21bp & Link to stress is observational \\
+    \addlinespace[3pt]
+    Unconstrained investors\ex{Global real-money funds} & Weak-credit bonds pay more than matched sukuk & 58bp sub-IG gap & Liquidity and structure differ \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Summary of Recommendations by Stakeholder}
+  \label{tab:recommendations}
+\end{table}
+
+\subsection{Economic Value}
+For an issuer, the economic value of a sukuk vis-à-vis a conventional bond of the same maturity is the yield differential (a spread discount for the issuer), multiplied by the principal for each year the debt is outstanding. Table~\ref{tab:savings} illustrates this for a seven-year issue of USD 1 billion (undiscounted, before costs).
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{l r r r}
+    \toprule
+    \textbf{Issuer type} & \textbf{Yield advantage} & \textbf{Saving per year} & \textbf{Saving over 7 years} \\
+     & (bp) & (Millions of USD) & (Millions of USD) \\
+    \midrule
+    Weaker credit, low end  & 55 & 5.5 & 38.5 \\
+    Weaker credit, high end & 75 & 7.5 & 52.5 \\
+    \addlinespace[3pt]
+    Investment-grade average & 9 & 0.9 & 6.3 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip{\footnotesize Illustrative USD 1 billion, 7-year issue; undiscounted, ignoring transaction costs.}
+  \caption{Illustrative Funding Savings from Issuing Sukuk}
+  \label{tab:savings}
+\end{table}
+
+Note that our ``decision rule'' is an all-in comparison: sukuk are economically superior when these savings exceed the additional fixed and variable costs of sukuk issuance (Shariah review, asset identification, additional legal and arranger fees, etc.). For weaker credits, the margin is large enough that ordinary extra costs are very unlikely to erase it. For investment-grade issuers, the whole saving is about USD 6.3m over seven years (Table~\ref{tab:savings}); thus, any additional costs would cut into the same, hence our recommendation to stronger credits to issue for diversification of the investor base rather than cost. We do not have deal-level fee data, so these figures are break-even thresholds, not estimates of net savings.
+
+\subsection{Implementation Feasibility and Required Resources}
+We recognize that issuing sukuk is more intensive than issuing conventional debt, as sukuk require approval from a Shariah supervisory board; the establishment of an issuing special-purpose vehicle; and, in many cases, concrete and identifiable assets, e.g., projects or buildings whose value covers the necessary cash flows to replace interest payments. Most GCC sovereigns already possess infrastructure in place to establish SPVs and obtain religious approval; hence, for an existing issuer, the primary constraint concerns the pool of eligible assets, which restricts the total face value of asset-backed sukuk that can be issued on the market. Execution also typically takes longer for sukuk issuance due to Shariah review and documentation processes; additionally, we learned from our interactions with industry professionals that sukuk deals often carry additional complexities relative to conventional bond issuances, e.g., put options and payment covenants.
+
+Monitoring requires a basis tracker that reads the issuer's own sukuk and conventional curves, its CDS spread, and recent order books. Our code, which is public, already computes this from LSEG data, so the incremental need is analyst time and a data license most debt offices already hold.
+
+\subsection{Limitations and Risks}
+Three risks could erode this measured advantage. First, the negative yield spread of sukuk rests on a finite pool of captive Islamic demand, and heavy issuance could exhaust it. Fitch noted that weak-credit sukuk are already scarce, which supports their pricing today but indicates that each new deal ought to be tested at pricing rather than assumed to trade at a premium by default. Second, sukuk depend on eligible assets and on Shariah standards that are dynamic and subject to interpretation by the religious authorities, which are not standardized and subject to various schools of thought. Fitch's analysts recalled that new documentation requirements on asset tangibility, introduced around 2021 to 2022, slowed the sukuk market for a quarter or two. 
+
+The draft Shari'ah Standard No. 62 of the Accounting and Auditing Organization for Islamic Financial Institutions (AAOIFI), which would tie sukuk more closely to ownership of the underlying assets, is a similar risk: AAOIFI confirmed in April 2025 that the standard was still in draft and being revised after industry consultation (AAOIFI, 2025), and commentary in September 2026 still described it as a draft, expecting a one- to three-year transition once it is final and little effect on existing sukuk (Walkers, 2026). Finally, the wider yield gap in past stress is an observed pattern, not a guarantee or indication of causality: we cannot guarantee its holding in a future crisis.
+
+\section{Stakeholders and Trade-offs}
+
+The sukuk premium arises because investors accept a lower yield, so it is a transfer rather than a free gain: what the issuer saves, Islamic investors and, ultimately, their depositors and policyholders forgo. Table~\ref{tab:stakeholders} summarizes who gains and who bears the cost; the subsections below discuss the main tensions.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Stakeholder} & \textbf{Gains} & \textbf{Bears} \\
+    \midrule
+    Debt offices and taxpayers of weaker credits & Lower interest on public debt & Extra structuring work; reliance on a demand pool that may shrink \\
+    Islamic banks and Takaful insurers & Supply of Shariah-compliant sovereign assets & Lower yield than the issuer's bonds; concentrated exposure to their own sovereign \\
+    Depositors and policyholders & Access to Shariah-compliant savings & Part of the lower yield is passed on to them \\
+    Conventional investors & Higher yields on weak-credit bonds & Faster price falls in stress \\
+    Arrangers and Shariah scholars & Fees and advisory demand & Scrutiny of whether structures are genuinely compliant \\
+    Central banks and regulators & Deeper local Islamic capital markets & Stronger links between banks and the sovereign \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Stakeholders: Gains and Costs of Sukuk Issuance}
+  \label{tab:stakeholders}
+\end{table}
+
+\subsection{Distributional Effects}
+
+Because Islamic investors have few Shariah-compliant alternatives, part of the premium reflects a captive market rather than a superior instrument. A government that issues heavily into this market lowers its own borrowing costs at the expense of Islamic savers, whose returns are lower than they would otherwise be. This is a legitimate funding choice, and these investors gain access to assets they could not otherwise hold; however, debt offices should recognize it as a transfer from Islamic savers to taxpayers rather than as a costless saving.
+
+\subsection{Financial Stability}
+
+The more domestic Islamic banks hold their own sovereign's sukuk, the more a sovereign downgrade also weakens the banking system. Weaker credits, where the premium is largest, are precisely where this bank-sovereign link is most dangerous. Some Gulf states reinforce it: J.P.\ Morgan described limits on how much Omani banks may invest abroad, which channel domestic savings into the government's own paper. Regulators weighing greater sukuk issuance should therefore monitor banks' concentration in domestic sovereign sukuk alongside the funding savings.
+
+\subsection{Religious and Cultural Legitimacy}
+
+Critics argue that most sovereign sukuk follow the form of Islamic finance more than its risk-sharing spirit, since they pay fixed distributions, return principal at maturity, and rank alongside conventional debt. Issuing sukuk primarily to capture a pricing advantage could sharpen this criticism and invite tighter Shariah standards, such as AAOIFI's draft Standard No.~62, which would in turn raise issuance costs and narrow the very advantage being pursued.
+
+\subsection{Political Considerations}
+
+Sukuk issuance also signals a government's commitment to Islamic finance and to the development of regional financial centers. This benefit is not captured by our cost analysis, and some governments may value it independently of price, particularly where Islamic finance forms part of a national economic strategy. Conversely, a government that abandons sukuk once the pricing advantage narrows may face reputational costs with domestic Islamic institutions.
+
+\section{Limitations and Next Steps}
+The most important caveat is the size of the weak-credit group. Only Bahrain and Oman are ever rated sub-investment-grade in our sample, and while dropping either one still leaves a similar gap, two governments cannot establish a general rule about credit ratings. Our permutation test already returns the lowest p-value possible with seven governments, so more data, not more statistics, is what would strengthen the result. The issue-day evidence has the same concentration, since almost all weak-credit sukuk deals are Bahrain's. We also computed yields at issue from coupons and issue prices rather than taking them from offering documents, approximated pricing dates as five business days before settlement, and ruled out amortization using LSEG flags and duration checks rather than prospectuses.
+
+Our oil test is also narrower than the question it was built to answer. It rules out large short-run responses to price spikes, but smaller or delayed effects remain possible, and both J.P. Morgan and Fitch argued that the 2026 shock is better understood as a sustained disruption to exports through the Strait of Hormuz than as a price move. On that view, Kuwait and Oman are affected very differently at the same oil price, which a test built on one-day price changes cannot pick up. Most of our sample also predates the conflict, and one practitioner estimate contradicts ours outright: J.P. Morgan put First Abu Dhabi Bank's sukuk-bond gap at about 85bp, while we measure $-8$bp, a difference we have not been able to reconcile.
+
+The most useful extension would be data on who holds sukuk and how those holdings change in stress, which would separate captive investor demand from credit and recovery effects, the question our tests leave open. Checking pricing dates and reoffer yields against offering documents would firm up the issue-day result, and a closer look at bank issuers would help explain the First Abu Dhabi Bank discrepancy. An oil test based on export volumes rather than prices would answer the practitioners' critique directly. And as more GCC credits move across the investment-grade line, re-estimating the premium will show whether the pattern extends beyond Bahrain and Oman.
+
+None of these caveats changes the direction of the result. Holding the issuer fixed, GCC sukuk have been cheaper funding than conventional bonds, by about 19bp on average and by considerably more for weaker credits, and oil prices are not what move that gap. For Gulf debt managers, sukuk are a valuable but conditional tool, best chosen on each issuer's own numbers rather than on the assumption that they are always cheaper.
+
+
+\newpage \section{References}
+\begingroup
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\everypar{\hangindent=0.5in \hangafter=1}
+
+Accounting and Auditing Organization for Islamic Financial Institutions. (2025, April 28). \textit{Press release regarding draft Shari'ah Standard No.~62}. \url{https://aaoifi.com/announcement/press-release-from-the-accounting-and-auditing-organisation-for-islamic-financial-institutions-aaoifi-regarding-draft-shariah-standard-no-62/?lang=en}
+
+Almaskati, N. (2022). Sukuk versus bonds: New evidence from the primary market. \textit{Borsa \.{I}stanbul Review, 22}(5), 1033--1038. \url{https://doi.org/10.1016/j.bir.2022.06.005}
+
+Ariff, M., Chazi, A., Safar, M., \& Zarei, A. (2017). Significant difference in the yields of sukuk bonds versus conventional bonds. \textit{Journal of Emerging Market Finance, 16}(2), 115--135.
+
+Business Times. (2026, July 13). Geopolitics key to sukuk outlook, but 2026 issuance seen lower: Fitch. \textit{New Straits Times}. \url{https://www.nst.com.my/amp/business/corporate/2026/07/1487817/geopolitics-key-sukuk-outlook-2026-issuance-seen-lower-fitch}
+
+Cameron, A. C., Gelbach, J. B., \& Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. \textit{The Review of Economics and Statistics, 90}(3), 414--427. \url{https://doi.org/10.1162/rest.90.3.414}
+
+Dar Al Istithmar. (2006). \textit{Sukuk: An introduction to the underlying principles and structure}. \url{https://www.sukuk.com/wp-content/uploads/2014/03/Sukuk-Structures.pdf}
+
+Fitch Ratings. (2026a, February 4). \textit{Sukuk, bond prices are highly correlated despite brief volatility}. \url{https://www.fitchratings.com/research/islamic-finance/sukuk-bond-prices-are-highly-correlated-despite-brief-volatility-04-02-2026}
+
+Fitch Ratings. (2026b, June 16). \textit{GCC investment-grade spreads at pre-war levels on deal; high yields}. \url{https://www.fitchratings.com/research/islamic-finance/gcc-investment-grade-spreads-at-pre-war-levels-on-deal-high-yields-16-06-2026}
+
+% TODO: confirm exact title, date and URL of Fitch's quarterly Global Sukuk Outlook
+Fitch Ratings. (2026c, October). \textit{Global sukuk outlook} [Quarterly report].
+
+Holm, S. (1979). A simple sequentially rejective multiple test procedure. \textit{Scandinavian Journal of Statistics, 6}(2), 65--70.
+
+LSEG. (2026). \textit{LSEG Workspace} [Data set: bond and sukuk prices, issue terms, sovereign CDS, market series]. London Stock Exchange Group.
+
+Patani, A., Talreja, A., Chan, S. Y. J., \& Memon, S. (2026). \textit{gcc\_sukuk\_basis} [Computer software]. GitHub. \url{https://github.com/apatani31/gcc_sukuk_basis}
+
+Saeed, M., Elnahass, M., Izzeldin, M., \& Tsionas, M. (2021). Yield spread determinants of sukuk and conventional bonds. \textit{Economic Modelling, 105}, 105664. \url{https://doi.org/10.1016/j.econmod.2021.105664}
+
+Umar, Z., Abrar, A., Hadhri, S., \& Sokolova, T. (2023). The connectedness of oil shocks, green bonds, sukuks and conventional bonds. \textit{Energy Economics, 119}, 106562. \url{https://doi.org/10.1016/j.eneco.2023.106562}
+
+Walkers. (2026, September 22). \textit{The future of Islamic finance: Insights from IFN UK Forum 2026}. \url{https://www.walkersglobal.com/en/Insights/2026/09/The-future-of-Islamic-finance-insights-from-IFN-UK-Forum-2026}
+
+Webb, M. D. (2023). Reworking wild bootstrap-based inference for clustered errors. \textit{Canadian Journal of Economics, 56}(3), 839--858. \url{https://doi.org/10.1111/caje.12661}
+
+\endgroup
+
+% ===================== APPENDICES =====================
+\clearpage
+\section*{Appendix}
+\addcontentsline{toc}{section}{Appendix}
+\setcounter{subsection}{0}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\counterwithin{table}{subsection}
+\counterwithin{figure}{subsection}
+\counterwithin{equation}{subsection}
+
+\subsection{Data Construction}
+\label{app:data}
+
+The security universe comes from three LSEG exports: all USD sukuk issued by GCC obligors since 2010, and conventional bonds issued between 2010 and 2019 and between 2020 and 2026. About 75\% of conventional rows are certificates of deposit and commercial paper, which we keep in the universe file but exclude from the comparison. Oftentimes, the same bond appeared twice, in which case we grouped such duplicates.
+
+Because sukuk are issued through special-purpose vehicles, the issuer named on a sukuk is rarely the true economic borrower. We therefore map each security to its obligor using the sukuk obligor field where available, then the borrower, then the issuer. Twelve conventional lines issued by sukuk vehicles but not flagged as Islamic are treated as possible mislabels and excluded. Emirates Airlines is excluded because its amortizing aircraft sukuk cannot be matched on final maturity; we use it later as a positive control for the amortization checks in Appendix~\ref{app:robust}. Table~\ref{tab:A1} lists the 18 obligors that remain.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{l l r r r l r}
+    \toprule
+    \textbf{Obligor} & \textbf{Country} & \textbf{Sukuk} & \textbf{Conv.} & \textbf{Sukuk-days} & \textbf{Period} & \textbf{Basis (bp)} \\
+    \midrule
+    Saudi Arabia (government) & Saudi Arabia & 14 & 21 & 12,802 & 2017--2026 & $-2.9$ \\
+    Bahrain (government) & Bahrain & 12 & 13 & 11,273 & 2017--2026 & $-56.0$ \\
+    Saudi Aramco & Saudi Arabia & 6 & 7 & 3,923 & 2021--2026 & $-6.9$ \\
+    Sharjah (government) & UAE & 8 & 5 & 3,530 & 2021--2026 & $-43.4$ \\
+    Public Investment Fund & Saudi Arabia & 6 & 10 & 3,335 & 2023--2026 & $-8.5$ \\
+    Oman (government) & Oman & 3 & 10 & 3,175 & 2018--2026 & $-55.3$ \\
+    First Abu Dhabi Bank & UAE & 5 & 4 & 3,059 & 2022--2026 & $-7.6$ \\
+    Dubai (government) & UAE & 1 & 4 & 1,496 & 2014--2020 & $35.4$ \\
+    BAPCO Energies & Bahrain & 1 & 2 & 1,377 & 2021--2026 & $-92.1$ \\
+    Investment Corp.\ of Dubai & UAE & 1 & 1 & 1,051 & 2020--2025 & $-21.6$ \\
+    Mamoura Diversified & UAE & 2 & 16 & 1,028 & 2024--2026 & $-18.7$ \\
+    Saudi National Bank & Saudi Arabia & 1 & 1 & 999 & 2022--2026 & $-5.0$ \\
+    DP World & UAE & 2 & 3 & 926 & 2025--2026 & $-29.8$ \\
+    Banque Saudi Fransi & Saudi Arabia & 1 & 1 & 850 & 2023--2026 & $3.0$ \\
+    Dubai Aerospace Enterprise & UAE & 1 & 2 & 797 & 2021--2024 & $-9.0$ \\
+    Qatar (government) & Qatar & 1 & 14 & 250 & 2025--2026 & $-8.9$ \\
+    Oman Elec.\ Transmission & Oman & 1 & 1 & 239 & 2025--2026 & $-4.5$ \\
+    Arab Energy Fund & Multilateral & 2 & 5 & 222 & 2024--2026 & $-2.7$ \\
+    \midrule
+    \textbf{Total} & & \textbf{68} & & \textbf{50,332} & & \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip{\footnotesize Conv.: median number of the obligor's conventional bonds on its curve per day. Sukuk-days: days on which a sukuk could be matched to that curve. Basis: the obligor's mean daily basis. Source: authors' calculations from LSEG data.}
+  \caption{Obligors in the Twin-Curve Comparison}
+  \label{tab:A1}
+\end{table}
+
+\subsection{Computation of Twin-Curve Basis}
+\label{app:basis}
+
+For sukuk $s$ of obligor $i$ on day $t$, with remaining maturity $m$, the basis is the sukuk's yield minus the obligor's conventional curve read at that maturity:
+\begin{equation}
+  \text{Basis}_{s,t} = y^{\text{sukuk}}_{s,t} - \hat{y}^{\text{conv}}_{i,t}(m).
+\end{equation}
+Where the obligor has conventional bonds with maturities $m_1 < m < m_2$ trading on day $t$, the curve is interpolated linearly between them (illustrated in Figure~\ref{fig:B1}):
+\begin{equation}
+  \hat{y}^{\text{conv}}_{i,t}(m) = y_{1,t} + \frac{m - m_1}{m_2 - m_1}\,\bigl(y_{2,t} - y_{1,t}\bigr).
+\end{equation}
+Where no pair of conventional bonds brackets the sukuk, we take the nearest conventional bond $k$ within one year of the sukuk's maturity and shift its yield along the U.S. Treasury curve (a reasonable benchmark, especially given our focus on USD-denominated securities for this study) to correct for the maturity difference:
+\begin{equation}
+  \hat{y}^{\text{conv}}_{i,t}(m) = y_{k,t} + \bigl[y^{\text{UST}}_{t}(m) - y^{\text{UST}}_{t}(m_k)\bigr].
+\end{equation} 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{data/USD/analysis/paper_figures/figB1_twin_curve_schematic.pdf}
+  \caption{Measuring the Basis (Schematic, Illustrative Values)}
+  \label{fig:B1}
+\end{figure}
+
+To check the Treasury-adjusted rule, we apply it on days where interpolation is also possible and compare the two estimates (Table~\ref{tab:B1}). Where the nearest bond lies within a year of the sukuk, the rule's average error is between 1.7bp and 7.8bp and its bias is at most 1.9bp; we therefore do not use it for gaps beyond one year, where errors grow.
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{l r r r}
+    \toprule
+    \textbf{Maturity gap to nearest bond} & \textbf{Sukuk-days} & \textbf{Bias (bp)} & \textbf{Mean absolute error (bp)} \\
+    \midrule
+    Under 3 months & 11,796 & 0.0 & 1.7 \\
+    3 to 6 months & 13,453 & 1.3 & 3.5 \\
+    6 to 12 months & 10,744 & 1.9 & 7.8 \\
+    1 to 2 years & 2,255 & $-4.2$ & 8.2 \\
+    2 to 5 years & 735 & $-3.7$ & 3.9 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip{\footnotesize Treasury-adjusted nearest-bond estimate compared with linear interpolation on days where both are available. Source: authors' calculations (twin\_matching\_validation.csv).}
+  \caption{Validation of the Treasury-Adjusted Matching Rule}
+  \label{tab:B1}
+\end{table}
+
+\FloatBarrier
+\subsection{Credit Classification}
+\label{app:credit}
+
+In a particular month, we classify a government as sub-investment-grade if at least two of S\&P, Moody's, and Fitch rate it below BBB$-$/Baa3. Where only two agencies rate the government, both must be below the line; where only one does, that agency decides. A rating action applies from the month after its date (to avoid the complication of classifying calendar months, in the middle of which rating actions were taken), and state-owned companies or proxies inherit their government's rating. We compiled 89 rating actions from 2016 to 2026 by hand from public sources and checked the dates that change a government's status against press and finance-ministry reports.
+
+Because the Government of Dubai is not rated by any of the three agencies, we use the ratings of the Dubai Electricity and Water Authority (DEWA), a wholly government-owned utility whose rating closely tracks the emirate's direct sovereign risk; on this proxy, Dubai is investment grade throughout, consistent with our expectations. We opted to use DEWA rather than DP World, as DP World's rating reflects its own commercial business, and DP World is itself one of the obligors we observed. Sharjah is investment grade under the rule, since Fitch does not rate it and only Moody's (Ba1) of the remaining two agencies is below our defined threshold. Finally, only Bahrain and Oman are ever sub-investment-grade (Table~\ref{tab:C1} and Figure~\ref{fig:C1}). As robustness checks, we also classify governments by their lowest rating, by a five-year CDS spread above 150bp, and by ratings on the data-export date.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{l l l l}
+    \toprule
+    \textbf{Government} & \textbf{Rating action} & \textbf{Date} & \textbf{Effect under the rule} \\
+    \midrule
+    Bahrain & S\&P to BB & Feb 17, 2016 & First agency below investment grade \\
+    Bahrain & Moody's to Ba1 & Mar 4, 2016 & Sub-investment-grade from April 2016 \\
+    \addlinespace[3pt]
+    Oman & S\&P to BB+ & May 12, 2017 & First agency below investment grade \\
+    Oman & Fitch to BB+ & Dec 18, 2018 & Sub-investment-grade from January 2019 \\
+    Oman & S\&P to BBB$-$ & Sep 27, 2024 & One agency back at investment grade \\
+    Oman & Moody's to Baa3 & Jul 10, 2025 & Investment grade from August 2025 \\
+    \addlinespace[3pt]
+    Sharjah & Moody's to Ba1 & Jul 19, 2022 & No change: S\&P BBB$-$, Fitch unrated \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip{\footnotesize Full list of 89 actions: sovereign\_ratings.csv. Sources: agency announcements as reported in public sources.}
+  \caption{Rating Actions That Determine Sub-Investment-Grade Status}
+  \label{tab:C1}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{data/USD/analysis/paper_figures/figC1_rating_status.pdf}
+  \caption{Rating Status by Government, 2016 to 2026}
+  \label{fig:C1}
+\end{figure}
+\FloatBarrier
+
+\subsection{Inference With Few Clusters}
+\label{app:inference}
+
+Our panel contains many daily observations but only 18 obligors and seven governments, and bonds of the same government move together. Conventional standard errors treat observations as independent and would overstate precision. We therefore use three methods, summarized here in plain terms; Table~\ref{tab:D1} reports the main estimates.
+
+The first is a restricted wild cluster bootstrap (Cameron et al., 2008; Webb, 2023). It asks how often a result as large as ours would appear by chance. We fit the model under the null hypothesis of no effect, then build 9,999 simulated datasets by reweighting each government's residuals as a single block, so that bonds of the same government always move together. We use Webb's six-point weights, which perform better than simple sign flips when there are few groups, and cluster both by government and by issuer. The p-value is the share of simulated test statistics at least as large as the observed one.
+
+The second re-estimates each result seven times, each time dropping one government together with its state companies. If the weak-credit gap disappeared whenever Bahrain was dropped, the finding would describe Bahrain rather than credit quality. It does not: without Bahrain the gap is $-53.9$bp, and without Oman $-60.3$bp.
+
+The third is a permutation test. We label every possible pair of the seven governments as ``weak'' in turn (21 pairs) and compute the gap for each. Bahrain and Oman produce the largest gap of all 21 pairs, so $p = 1/21 \approx 0.048$, the smallest value the test can produce. For single-issuer case studies we use Newey-West standard errors, and across the four mechanism tests we apply the Holm (1979) correction for multiple comparisons.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r >{\raggedright\arraybackslash}p{5.2cm}}
+    \toprule
+    \textbf{Specification} & \textbf{Estimate} & \textbf{Inference} \\
+    \midrule
+    Basis, cross-issuer mean & $-18.6$bp & $t = -2.78$ across 18 issuers \\
+    Sub-IG minus IG basis (main rule) & $-58.2$bp & Wild $p = 0.038$ (governments), 0.014 (issuers) \\
+    \quad Dubai excluded & $-56.4$bp & Wild $p = 0.074$, 0.009 \\
+    \quad Sharjah excluded & $-62.1$bp & Wild $p = 0.007$, 0.008 \\
+    \quad Lowest rating below BBB$-$/Baa3 & $-54.3$bp & Wild $p = 0.013$, 0.001 \\
+    \quad CDS above 150bp & $-54.6$bp & Wild $p = 0.077$, 0.022 \\
+    \quad Without Bahrain / without Oman & $-53.9$ / $-60.3$bp & Wild $p = 0.308$ / 0.181 \\
+    Permutation test, all pairs of governments & $-44.6$bp & $p = 0.048$ (lowest attainable) \\
+    Extra CDS slope when sub-IG & $-35.0$ per 100bp & Wild $p = 0.038$, 0.014 \\
+    Oman: change after Moody's upgrade & $+21.4$bp & 90\% CI [10.3, 32.4] \\
+    Oman: basis on CDS & $-21.5$ per 100bp & Newey-West $t = -4.0$ \\
+    Bahrain: basis on CDS & $-19.2$ per 100bp & Newey-West $t = -3.0$ \\
+    Panel within slope & $-22.0$ per 100bp & Wild $p = 0.287$, 0.105 \\
+    CDS $\times$ remaining maturity & $-2.09$ per 100bp per year & Holm-adjusted $p = 0.138$ \\
+    Liquidity gap & $-0.81$bp per bp & Holm-adjusted $p = 0.076$ \\
+    CDS $\times$ Ijara & $+10.9$ per 100bp & Holm-adjusted $p = 0.718$ \\
+    CDS $\times$ interbank spread & $-0.10$ per 100bp per bp & Holm-adjusted $p = 0.626$ \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip{\footnotesize Wild bootstrap p-values are reported clustered by government, then by issuer. Source: authors' calculations (synthesis\_main\_specifications.csv).}
+  \caption{Main Specifications}
+  \label{tab:D1}
+\end{table}
+\FloatBarrier
+
+\subsection{New-Issue Premium}
+\label{app:nip}
+
+For each new fixed-rate bond or sukuk $j$ of a twin obligor $i$, the new-issue premium compares its yield at issue with the obligor's conventional curve shortly before the deal:
+\begin{equation}
+  \text{NIP}_j = 10{,}000 \times \bigl[y^{\text{issue}}_j - \hat{y}^{\text{conv}}_{i,d}(m_j)\bigr],
+\end{equation}
+where $d$ is the last trading day at least five business days before the issue date and $m_j$ is the new security's maturity. The issue date in our data is the settlement date, and dollar deals are typically priced about a week earlier, so reading the curve five business days before settlement keeps the deal from moving its own benchmark; only conventional bonds already trading on day $d$ enter the curve. Deals more than 300bp from the curve, such as official placements, are excluded as off-market. Of 275 market deals, 176 could be matched to a curve.
+
+We define a deal as weak-credit if its government is sub-investment-grade on day $d$ under the main rule. Table~\ref{tab:E1} reports the results under that rule and three alternatives. In every specification, weak-credit sukuk price through the curve while weak-credit conventional bonds pay the usual concession of about 19 to 25bp. Because unmatched deals might differ, we also compare each deal's spread over Treasuries without a curve: the sub-investment-grade sukuk-minus-bond gap is $-74$bp for matched deals and $-84$bp for unmatched ones. Leads of 2, 10, and 20 business days give similar results.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{l l r r r r r}
+    \toprule
+    & & \multicolumn{2}{c}{\textbf{Weak sukuk}} & \multicolumn{2}{c}{\textbf{Weak conventional}} & \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    \textbf{Rule} & \textbf{Sample} & \textbf{n} & \textbf{Median} & \textbf{n} & \textbf{Median} & \textbf{Gap} \\
+    \midrule
+    Main (2 of 3 agencies) & All issuers & 15 & $-55.2$ & 23 & 18.6 & $-73.9$ \\
+     & Excluding Bahrain & 1 & $-21.5$ & 5 & 20.6 & $-42.1$ \\
+    Lowest rating & All issuers & 22 & $-38.6$ & 27 & 19.2 & $-57.8$ \\
+     & Excluding Bahrain & 8 & $-23.4$ & 9 & 20.6 & $-44.0$ \\
+    CDS above 150bp & All issuers & 19 & $-46.6$ & 31 & 19.2 & $-65.8$ \\
+     & Excluding Bahrain & 5 & $-24.5$ & 13 & 20.6 & $-45.1$ \\
+    Fixed list (legacy) & All issuers & 21 & $-39.7$ & 29 & 19.8 & $-59.5$ \\
+     & Excluding Bahrain & 7 & $-24.5$ & 11 & 25.2 & $-49.7$ \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip{\footnotesize Medians and gap in basis points. Investment-grade issuers' sukuk have a median of about $-3$bp under every rule. Excluding Bahrain removes both the government and BAPCO. Source: authors' calculations (dq\_primary\_rule\_summary.csv).}
+  \caption{New-Issue Premium by Credit Rule}
+  \label{tab:E1}
+\end{table}
+
+\subsection{Oil Shocks and Event Study}
+\label{app:oil}
+
+We define an oil shock as a day on which Brent front-month's log return, after removing the part explained by that day's S\&P~500 move (using a rolling 250-day beta), is at least three standard deviations of its own previous 250 trading days (one calendar year), and the raw move is at least 5\%. We select rises and falls separately, keeping the largest move and then others at least 20 trading days apart, which gives 26 shocks between July 2018 and July 2026.
+
+For each shock we track the basis from five business days before to twenty days after, measuring every change against each bond's own level the day before the shock. As a benchmark, we repeat the exercise on volatility-matched ``placebo'' days, and we also check clean windows without other shocks and a sample excluding 2020. The basis does not move after either rises or falls (Figure~\ref{fig:F1}); the median response five days after a rise is $+0.6$bp, against a minimum detectable effect of 3.1bp. Oil does, however, move credit: rises raise GCC sovereign CDS by a median 5.9bp within five days (placebo $p < 0.001$), but the effect this implies for the basis is only $+0.71$bp (90\% CI $-0.82$ to 2.77).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics{data/USD/analysis/paper_figures/figF1_oil_event_study.pdf}
+  \caption{Change in the Basis Around Oil Shocks}
+  \label{fig:F1}
+\end{figure}
+
+\subsection{Robustness}
+\label{app:robust}
+
+Controlling for payment structure, post-cleaning, none of the 68 sukuk carries LSEG's sinkable flag, and the 54 still trading have modified durations between 0.992 and 1.001 times that of a bullet bond with the same coupon and maturity; the excluded Emirates sukuk, our positive control, are all flagged and have a ratio of 0.64. Excluding callable and putable bonds and restricting the sample to senior, near-par securities leaves the weak-credit gap between $-51$ and $-60$bp.
+
+We recognize that sukuk quotes are somewhat staler than conventional ones: the mid price is unchanged on 7.9\% of days for sukuk against 1.5\% for conventional bonds. We observed that sukuk absorb 0.47 of a conventional bond's price move on the same day and 0.62 within a week, and about 46\% of the pooled same-month CDS effect reverses within six months, though none does for Bahrain. Across periods, the weak-credit gap falls from $-76$bp before 2021 to $-37$bp from 2023 ($p = 0.139$ for the difference).
+
+\subsection{Practitioner Conversations}
+\label{app:interviews}
+
+A summary of the insights drawn from our conversations with industry practitioners is as follows.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Firm and participants} & \textbf{Insights} \\
+    \midrule
+    J.P.\ Morgan Chase, November 4, 2026\newline{\footnotesize Shakir Iqbal, Head of CEEMEA Equity Sales; Abdulla Humaidan, Head of MENA Credit Distribution and Islamic Finance} & Sukuk buyers are absolute-yield, real-money holders with a limited universe, so conventional bonds sell off faster in stress; Bahrain's 2032 and 2034 gaps widened after the 2026 conflict; Bahrain's premium is stress-driven while Oman's reflects domestic demand and scarce supply; ratings should be read for their trajectory; First Abu Dhabi Bank's gap is about 85bp; Indonesian sukuk trade wider than bonds; the oil shock is structural and depends on export routes. \\
+    \addlinespace[3pt]
+    Fitch Ratings, November 6, 2026\newline{\footnotesize Saif Shawqi and Amjad Alkabra, Islamic Finance} & Yields reflect market technicals as well as credit; comparable same-issuer pairs are rare and selected by hand; speculative-grade gaps are wider because of small issue sizes, index exclusion and buy-and-hold holders; Pakistan's bonds fell further than its sukuk in 2023; the quarterly outlook puts the GCC gap near 20bp; investors price ranking, not contract type; documentation changes on asset tangibility slowed the market in 2021 to 2022; recent oil effects are driven by conflict rather than fundamentals. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Summary of Practitioner Interviews}
+  \label{tab:I1}
+\end{table}
+
+\end{document}

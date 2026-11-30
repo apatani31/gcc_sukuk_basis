@@ -169,7 +169,6 @@ conventional bid-ask control. It reports within-issuer (fixed effects) and
 cross-issuer results plus a leave-one-government-out check. CDS codes and the
 issuer-to-government map are `CDS_RICS` and `ISSUER_SOVEREIGN` in
 `src/config.py`. Output: `data/USD/analysis/credit/credit_results.md`.
-`explore_credit_basis.py` is the earlier exploratory version, now superseded.
 
 ## Drivers: funding, supply and a common factor
 
@@ -200,6 +199,27 @@ Run after the stages above (all offline except the one-off Kuwait CDS pull):
 
 Inference with few clusters uses a restricted wild cluster bootstrap (Webb
 weights, `src/inference.py`). Start with `data/USD/analysis/synthesis.md`.
+
+## Final paper (Overleaf)
+
+The MGMT 4090 final paper is `paper/main.tex`. Its six figures are drawn by
+
+```bash
+.venv/Scripts/python run_paper_figures.py                # reads stage CSVs, writes data/USD/analysis/paper_figures/*.pdf
+```
+
+which reads only the CSV outputs of the stages above (`twin_issuer_stats.csv`,
+`credit/credit_panel_issuer_month.csv`, `data_quality/dq_new_issue_premium_groups.csv`,
+`mechanism/mechanism_rating_status_monthly.csv`, `event_study/event_paths_*.csv`) and
+writes PDFs that `paper/main.tex` includes straight from
+`data/USD/analysis/paper_figures/`. Figure B1 is a schematic with illustrative values.
+If `pdflatex` and TeX Gyre Pagella are installed the figure text is typeset in the
+paper's font; otherwise matplotlib's serif font is used. Rerun it after any stage
+that changes those CSVs, then commit the PDFs so Overleaf picks them up.
+
+In Overleaf, link the project to this GitHub repository and set the main document to
+`paper/main.tex`. `\graphicspath{{../}{./}}` lets the figure paths resolve whether
+LaTeX runs from `paper/` or from the repository root.
 
 ## Primary-market check: the new-issue premium
 
