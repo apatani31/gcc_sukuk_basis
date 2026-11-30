@@ -68,6 +68,8 @@ paper/*.out
 paper/*.toc
 paper/*.bbl
 paper/*.blg
+paper/*.bcf
+paper/*.run.xml
 paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz

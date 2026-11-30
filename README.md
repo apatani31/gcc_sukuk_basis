@@ -217,6 +217,13 @@ If `pdflatex` and TeX Gyre Pagella are installed the figure text is typeset in t
 paper's font; otherwise matplotlib's serif font is used. Rerun it after any stage
 that changes those CSVs, then commit the PDFs so Overleaf picks them up.
 
+The paper is split into pieces that can be edited or reused on their own:
+
+- `paper/main.tex`: the text, which pulls in everything below with `\input`
+- `paper/tables/*.tex`: one file per table (sample summary, recommendations, savings, appendix tables A.1 to H.1)
+- `paper/figures/*.tex`: one file per figure environment (caption and label); the charts themselves are the PDFs in `data/USD/analysis/paper_figures/`
+- `paper/references.bib`: the reference list, formatted in APA 7th edition by `biblatex-apa`; compile with `biber` (Overleaf does this automatically)
+
 In Overleaf, link the project to this GitHub repository and set the main document to
 `paper/main.tex`. `\graphicspath{{../}{./}}` lets the figure paths resolve whether
 LaTeX runs from `paper/` or from the repository root.
