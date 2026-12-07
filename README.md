@@ -1,14 +1,8 @@
 # GCC sukuk vs conventional bonds: LSEG data pipeline
 
-Huntsman capstone. Builds a security-level universe of GCC USD sukuk and
-conventional bonds (issued 2010 onward, active and matured), computes yield at
-issue, pulls daily price/yield history from LSEG, and writes a feasibility
-summary for a within-issuer "twin curves" comparison.
+For our MGMT 4090 Huntsman capstone, we wanted to understand whether GCC sukuk trade at different yields from conventional bonds of the same economic obligor, and what drives that difference. We built a security-level dataset of USD-denominated sukuk and conventional bonds issued from 2010 onward (both active and matured), calculated yields at issuance, and pulled daily price and yield histories from LSEG. The pipeline constructs the dataset and produces a feasibility summary for our within-obligor "twin-curve" analysis. Our final matched sample covers 18 obligors, 68 sukuk and 50,332 matched sukuk-days.
 
-The universe comes from three Workspace *Search Results* exports
-(`Sukuk.xlsx`, `Conv_1.xlsx` = issued 2020-2026, `Conv_2.xlsx` = 2010-2019),
-not from `ld.discovery.search`. LSEG is called only to resolve missing RICs,
-probe optional TR fields, and pull history.
+We started with three Workspace Search Results exports (Sukuk.xlsx, Conv_1.xlsx = issued 2020-2026, Conv_2.xlsx = 2010-2019), rather than building the universe through ld.discovery.search. At the data collection stage, we use LSEG API calls to resolve missing RICs, check which optional TR fields are available, and pull historical data.
 
 ## What is in this repository
 
