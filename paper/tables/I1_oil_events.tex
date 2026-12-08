@@ -1,0 +1,22 @@
+% tab:I1: included by paper/main.tex via \input{tables/I1_oil_events}
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedleft\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Event} & \textbf{Brent move} & \textbf{Historical trigger and interpretation} \\
+    \midrule
+    September 16, 2019 & $+12.13$\% & Physical supply disruption in Saudi Arabia. Higher prices accompanied reduced domestic production and elevated security risk. \\
+    September 17, 2019 & $-5.84$\% & News of faster-than-expected Saudi output recovery eased anticipated shortages. The two September events have overlapping response windows. \\
+    March 9, 2020 & $-30.86$\% & Mixed supply and demand developments: the Saudi--Russia price war coincided with the collapse in expected demand during COVID-19. \\
+    November 26, 2021 & $-12.08$\% & Omicron-related travel concerns lowered expectations for petroleum consumption and global activity. \\
+    March 1, 2022 & $+6.28$\% & Concerns about future Russian supply following the invasion of Ukraine. GCC exporters could benefit from higher prices if their own output were unaffected. \\
+    October 28, 2024 & $-5.18$\% & Lower perceived risk of a wider regional conflict and future supply disruption, rather than necessarily weaker oil demand. \\
+    June 13, 2025 & $+6.65$\% & Increased precautionary demand and fears about future supply; initial reports did not confirm an immediate physical outage. \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip\begin{minipage}{\textwidth}\footnotesize Source: Authors' historical review of the LSEG event sample; \textcite{holtmeier2025}, \textcite{iea2022}, \textcite{seba2024}, and \textcite{eia2019,eia2020,eia2021}. Brent moves are from the team's continuous futures series (\texttt{oil\_shocks\_z3\_min5pct\_h1.csv}), not independently estimated structural shocks.\end{minipage}
+  \caption{Selected Oil Events and Their Economic Interpretation}
+  \label{tab:I1}
+\end{table}

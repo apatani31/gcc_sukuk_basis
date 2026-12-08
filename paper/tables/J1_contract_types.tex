@@ -1,0 +1,20 @@
+% tab:J1: included by paper/main.tex via \input{tables/J1_contract_types}
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{LSEG contract label} & \textbf{Issues} & \textbf{Mean basis (bp)} & \textbf{Illustrative investor entitlement} \\
+    \midrule
+    Hybrid & 43 & $-22.3$ & Combination of contractual arrangements; asset mix can affect tradability. \\
+    Ijara & 10 & $-19.2$ & Lease distributions; recovery rights depend on the legal terms. \\
+    Wakala bil istithmar & 8 & $-9.7$ & Agency-managed investment pool; asset composition affects cash flows and trading. \\
+    Murabaha & 6 & $-17.0$ & Deferred cost-plus sale; receivable trading may be restricted. \\
+    Other sukuk & 1 & $-52.2$ & One Bahrain issue; label does not specify the underlying rights. \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip\begin{minipage}{\textwidth}\footnotesize Equal-weighted mean of each issue's mean daily basis. Source: authors' calculations from the matched LSEG sample (\texttt{twin\_basis\_obs.parquet}, contract labels from \texttt{universe\_final.parquet}) and \textcite{balibek2017}. Negative basis denotes lower sukuk yield relative to the matched conventional curve.\end{minipage}
+  \caption{Descriptive Basis by Contract Type}
+  \label{tab:J1}
+\end{table}
